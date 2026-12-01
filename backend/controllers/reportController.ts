@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { storageService } from '../services/storageService.js';
 import { IStockTransaction } from '../types/index.js';
-import { resetAndSeedPureitData, resetToZeroStock } from '../seed.js';
+import { ensureCatalogTemplate, resetToZeroStock } from '../seed.js';
 
 export const reportController = {
   // POST /api/reports/reset-zero-stock
@@ -10,7 +10,7 @@ export const reportController = {
       await resetToZeroStock();
       const data = await storageService.computeReconciliation(true);
       return res.json({
-        message: 'All stock has been set to ZERO (0). Authentic Pureit catalog & technician accounts are ready for manual entries.',
+        message: 'All stock has been set to ZERO (0). Catalog items and user accounts were kept unchanged.',
         ...data,
       });
     } catch (err: any) {
@@ -20,17 +20,22 @@ export const reportController = {
   },
 
   // POST /api/reports/reset-live-catalog
+  // Non-destructive: re-adds any permanent catalog SKU that is missing.
+  // Never deletes items, users, stock or ledger history.
   async resetLiveCatalog(req: Request, res: Response) {
     try {
-      await resetAndSeedPureitData(true);
-      const data = await storageService.computeReconciliation(true);
+      const inserted = await ensureCatalogTemplate();
+      const data = await storageService.computeReconciliation(false);
       return res.json({
-        message: 'Database purged of dummy data and successfully populated with live Pureit catalog and ledger.',
+        message: inserted > 0
+          ? `Catalog restored: ${inserted} missing SKU(s) re-added. Existing items, stock and users untouched.`
+          : 'Catalog already complete. Nothing was changed.',
+        inserted,
         ...data,
       });
     } catch (err: any) {
-      console.error('Error resetting to live Pureit catalog:', err);
-      return res.status(500).json({ error: 'Failed to reset database with live Pureit catalog.' });
+      console.error('Error restoring catalog:', err);
+      return res.status(500).json({ error: 'Failed to restore the catalog.' });
     }
   },
 

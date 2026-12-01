@@ -1,4 +1,5 @@
 import express from 'express';
+import { isMongoConnected } from './db/index.js';
 import authRoutes from './routes/authRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 import technicianRoutes from './routes/technicianRoutes.js';
@@ -27,6 +28,8 @@ export function createExpressApp() {
     res.json({
       status: 'ok',
       service: 'Field Service Stock & Inventory Management System',
+      database: isMongoConnected() ? 'mongodb' : 'memory',
+      persistent: isMongoConnected(),
       timestamp: new Date().toISOString(),
     });
   });

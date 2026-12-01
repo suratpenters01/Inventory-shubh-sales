@@ -31,12 +31,21 @@ npm install
 npm run dev
 ```
 
-The server initializes an empty database with the sample catalog and demo
-accounts. On every start it synchronizes fields for catalog items with matching
-item codes to the inventory template in `backend/seed.ts`; warehouse/technician
-stock, existing users, and items not listed in the template are preserved.
-Template changes are therefore applied at the next deployment/start, so treat
-template fields as authoritative for those catalog items.
+The permanent Pureit catalog (151 SKUs, no quantities) lives in
+`backend/catalog/pureitCatalog.ts`. On every start, any catalog SKU missing
+from the database is inserted. Existing items are never overwritten or
+deleted, so prices, names and thresholds edited in the admin panel persist,
+and items added later from the UI stay alongside the template. Stock is only
+ever created through ledger entries (Stock Inward, Issue, Usage, Return...).
+
+"Set All Stock to 0" clears stock movements and balances only; the catalog and
+user accounts are kept. "Restore Catalog" only re-adds missing template SKUs.
+
+**Persistence:** if `MONGODB_URI` is set the server requires MongoDB. It
+retries the connection and refuses to start rather than silently falling back
+to temporary memory storage. Without a URI, development uses a temporary
+in-memory database and the UI shows a red "Temporary database" banner.
+`GET /api/health` reports `"persistent": true|false`.
 Development demo logins are `9876543210` / `admin123` for admin and
 `9876500001` through `9876500004` / `tech123` for technicians. Do not use these
 accounts in production.
@@ -66,3 +75,13 @@ secret is missing.
 
 `GET /api/health` provides a basic process health check. The app does not
 currently expose MongoDB readiness through this endpoint.
+
+
+### Render checklist (prevents data resetting to zero)
+
+1. Render → Service → Environment: set `MONGODB_URI` (Atlas connection string),
+   `NODE_ENV=production`, `JWT_SECRET`, `INITIAL_ADMIN_PHONE`,
+   `INITIAL_ADMIN_PASSWORD` (12+ characters).
+2. MongoDB Atlas → Network Access: allow `0.0.0.0/0` (Render IPs change).
+3. Build command `npm ci && npm run build`, start command `npm run start`.
+4. After deploy, open `/api/health` and confirm `"persistent": true`.

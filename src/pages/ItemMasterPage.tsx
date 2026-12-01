@@ -122,24 +122,24 @@ export const ItemMasterPage: React.FC = () => {
   }, [search, selectedCategory]);
 
   const handleResetCatalog = async () => {
-    if (!window.confirm('This will purge any old/dummy data and reload the authentic Live Pureit Catalog (20 SKUs). Proceed?')) {
+    if (!window.confirm('Re-add any permanent Pureit catalog SKU that is missing? Nothing will be deleted. Existing items, prices, stock and users stay as they are.')) {
       return;
     }
     try {
       setIsResetting(true);
       setActionFeedback(null);
-      await reportApi.resetLiveCatalog();
-      setActionFeedback('✓ Live Pureit Catalog restored! All dummy items removed and 20 official SKUs loaded.');
+      const result: any = await reportApi.resetLiveCatalog();
+      setActionFeedback(`✓ ${result?.message || 'Catalog verified.'}`);
       await fetchItems();
     } catch (err: any) {
-      setActionFeedback('Failed to reset catalog.');
+      setActionFeedback('Failed to restore catalog.');
     } finally {
       setIsResetting(false);
     }
   };
 
   const handleSetZeroStock = async () => {
-    if (!window.confirm('Do you want to reset all item stocks to zero (0)? This sets all stock quantities to 0 so you can record fresh inventory.')) {
+    if (!window.confirm('Reset ALL stock to zero (0)? This deletes all stock movements and balances so you can record fresh inventory. The catalog and user accounts are kept. This cannot be undone.')) {
       return;
     }
     try {
@@ -314,11 +314,11 @@ export const ItemMasterPage: React.FC = () => {
                 id="reset-live-catalog-btn"
                 onClick={handleResetCatalog}
                 disabled={isResetting}
-                title="Purge any obsolete/dummy data and reload the 20 official Pureit SKUs"
+                title="Re-add any missing permanent catalog SKUs (never deletes anything)"
                 className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-bold bg-slate-100/90 text-slate-700 hover:bg-slate-200/90 transition cursor-pointer disabled:opacity-50 border border-slate-200/70"
               >
                 <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isResetting ? 'animate-spin' : ''}`} />
-                {isResetting ? 'Reloading...' : 'Reload Live Catalog'}
+                {isResetting ? 'Restoring...' : 'Restore Catalog'}
               </button>
 
               <button
@@ -412,7 +412,7 @@ export const ItemMasterPage: React.FC = () => {
             <input
               id="item-search-input"
               type="text"
-              placeholder="Search by Kit Code (e.g. GBRC200) or Model (e.g. Marvella)..."
+              placeholder="Search by Kit Code (e.g. GBRD204) or Model (e.g. Marvella)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-8 py-2 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-zinc-900 focus:bg-white transition"
@@ -483,7 +483,7 @@ export const ItemMasterPage: React.FC = () => {
           <span className="text-zinc-400 font-medium shrink-0 flex items-center">
             <Sparkles className="w-3 h-3 mr-1 text-amber-500" /> Quick Codes:
           </span>
-          {['GBRC200', 'GBRD200', 'GPRB500', 'GPRA500', 'GCRX200', 'GCUV400', 'GEAS100', 'RGKK100', 'SXGS100', 'WRDR200'].map(
+          {['GBRD204', 'GBRE204', 'GPRB501', 'GPRA501', 'GCRX204', 'GCUV304', 'GEAS102', 'RGKK104', 'SXGS101', 'WRDR202'].map(
             (code) => (
               <button
                 key={code}

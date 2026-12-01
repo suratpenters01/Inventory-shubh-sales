@@ -17,7 +17,8 @@ process.on('unhandledRejection', (reason, promise) => {
 
 async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
-  const HOST = process.env.HOST || 'localhost';
+  // Production hosts (Render etc.) must bind on all interfaces.
+  const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost');
   const app = createExpressApp();
 
   // Initialize database and seed initial catalog/ledger

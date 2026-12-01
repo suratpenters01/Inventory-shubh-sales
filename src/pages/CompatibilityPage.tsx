@@ -264,7 +264,7 @@ export const CompatibilityPage: React.FC = () => {
           <input
             id="compatibility-search-input"
             type="text"
-            placeholder="Type Kit Code (e.g. GBRC200, GCUV400, SXGS100) or Model Name (e.g. Marvella, Revito, Copper)..."
+            placeholder="Type Kit Code (e.g. GBRD204, GCUV304, SXGS101) or Model Name (e.g. Marvella, Revito, Copper)..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);

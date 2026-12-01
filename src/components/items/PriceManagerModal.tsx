@@ -293,7 +293,7 @@ export const PriceManagerModal: React.FC<PriceManagerModalProps> = ({
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Search Kit Code (e.g. GBRC200)..."
+                placeholder="Search Kit Code (e.g. GBRD204)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-medium text-slate-900"

@@ -301,7 +301,7 @@ export const WarehouseStockPage: React.FC = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Item code (e.g. GBRC200) ya Purifier Model likhein..."
+              placeholder="Item code (e.g. GBRD204) ya Purifier Model likhein..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-600 focus:bg-white text-slate-900 font-medium"
@@ -348,7 +348,7 @@ export const WarehouseStockPage: React.FC = () => {
           <span className="text-slate-400 font-bold shrink-0 flex items-center text-[10px] uppercase tracking-wider">
             <Sparkles className="w-3 h-3 mr-1 text-amber-500" /> Quick Codes:
           </span>
-          {['GBRC200', 'GBRD200', 'GPRB500', 'GPRA500', 'GCRX200', 'GCUV400', 'GEAS100', 'RGKK100', 'SXGS100', 'WRDR200'].map(
+          {['GBRD204', 'GBRE204', 'GPRB501', 'GPRA501', 'GCRX204', 'GCUV304', 'GEAS102', 'RGKK104', 'SXGS101', 'WRDR202'].map(
             (code) => (
               <button
                 key={code}

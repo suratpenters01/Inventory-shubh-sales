@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { inMemoryDb } from '../backend/db/index.js';
-import { LIVE_PUREIT_CATALOG, seedDatabase } from '../backend/seed.js';
+import { LIVE_PUREIT_CATALOG, resetToZeroStock, seedDatabase } from '../backend/seed.js';
 import { storageService } from '../backend/services/storageService.js';
 
 const originalEnv = {
@@ -27,7 +27,19 @@ describe('production database initialization', () => {
     else process.env.INITIAL_ADMIN_PASSWORD = originalEnv.adminPassword;
   });
 
-  it('syncs template item fields while preserving existing stock and users on later starts', async () => {
+  it('loads the full permanent catalog with unique codes and zero stock', async () => {
+    await seedDatabase();
+    const codes = LIVE_PUREIT_CATALOG.map((i) => i.itemCode);
+    expect(codes).toHaveLength(151);
+    expect(new Set(codes).size).toBe(151);
+    const items = await storageService.listItems();
+    expect(items).toHaveLength(151);
+    for (const item of items) {
+      expect(await storageService.getWarehouseBalance(item._id)).toBe(0);
+    }
+  });
+
+  it('keeps admin edits, custom items, stock and users across restarts', async () => {
     await seedDatabase();
 
     const users = await storageService.listUsers();
@@ -37,15 +49,42 @@ describe('production database initialization', () => {
     expect(users).toHaveLength(1);
     expect(users[0].phone).toBe('1234567890');
     expect(users[0].role).toBe('admin');
-    expect(items.length).toBeGreaterThan(0);
 
     await storageService.updateWarehouseBalance(seededTemplateItem._id, 42);
-    await storageService.updateItem(seededTemplateItem._id, { itemName: 'Edited in inventory' });
+    await storageService.updateItem(seededTemplateItem._id, { itemName: 'Edited in inventory', newPrice: 9999 });
+    const custom = await storageService.createItem({
+      itemCode: 'CUSTOM-01', itemName: 'Custom part', category: 'Spare Part', unit: 'pcs',
+      lowStockThreshold: 2, reorderLevel: 2,
+    });
     await seedDatabase();
 
     expect(await storageService.listUsers()).toHaveLength(1);
-    expect((await storageService.findItemById(seededTemplateItem._id))?.itemName).toBe(templateItem.itemName);
+    const reloaded = await storageService.findItemById(seededTemplateItem._id);
+    expect(reloaded?.itemName).toBe('Edited in inventory');
+    expect(reloaded?.newPrice).toBe(9999);
+    expect(await storageService.findItemById(custom._id)).not.toBeNull();
     expect(await storageService.getWarehouseBalance(seededTemplateItem._id)).toBe(42);
+    expect(await storageService.listItems()).toHaveLength(152);
+  });
+
+  it('re-adds a template SKU that went missing without duplicating others', async () => {
+    await seedDatabase();
+    const victim = (await storageService.listItems())[5];
+    inMemoryDb.items.delete(victim._id);
+    await seedDatabase();
+    const items = await storageService.listItems();
+    expect(items).toHaveLength(151);
+    expect(items.some((i) => i.itemCode === victim.itemCode)).toBe(true);
+  });
+
+  it('reset to zero stock keeps the catalog and users', async () => {
+    await seedDatabase();
+    const item = (await storageService.listItems())[0];
+    await storageService.updateWarehouseBalance(item._id, 10);
+    await resetToZeroStock();
+    expect(await storageService.listItems()).toHaveLength(151);
+    expect(await storageService.listUsers()).toHaveLength(1);
+    expect(await storageService.getWarehouseBalance(item._id)).toBe(0);
   });
 
   it('does not clear an empty database when production administrator configuration is invalid', async () => {
