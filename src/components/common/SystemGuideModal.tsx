@@ -126,7 +126,7 @@ export const SystemGuideModal: React.FC<SystemGuideModalProps> = ({ isOpen, onCl
                   <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
                     <p className="font-bold text-slate-900">Step A: Search Item Code</p>
                     <p className="text-slate-500">
-                      Navigate to <strong>Stock Inward (+)</strong> in the sidebar. Search and select the part SKU (such as <code>PUR-RO-GKK1-01</code> or <code>GBRC200</code>).
+                      Navigate to <strong>Stock Inward (+)</strong> in the sidebar. Search and select the part SKU (such as <code>GBRD204</code> or <code>SXGS101</code>).
                     </p>
                   </div>
                   <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1">

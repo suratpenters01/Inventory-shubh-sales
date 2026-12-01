@@ -176,31 +176,60 @@ export const inMemoryDb = new InMemoryDatabase();
 
 let isConnectedToMongo = false;
 
+const MONGO_CONNECT_ATTEMPTS = 5;
+
+/**
+ * Persistence rules (prevents the "everything reset to zero" problem):
+ * - If MONGO_URI / MONGODB_URI is set, MongoDB is REQUIRED. Connection is
+ *   retried; if it still fails the server refuses to start instead of
+ *   silently running on temporary memory that is wiped on every restart.
+ * - Without a URI, production refuses to start.
+ * - Without a URI in development, a temporary in-memory database is used
+ *   (clearly reported via /api/health and a banner in the UI).
+ */
 export async function initDatabase() {
-  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  const mongoUri = (process.env.MONGO_URI || process.env.MONGODB_URI || '').trim();
   const isProduction = process.env.NODE_ENV === 'production';
 
-  if (!mongoUri && isProduction) {
-    throw new Error('MongoDB must be configured with MONGO_URI or MONGODB_URI in production.');
+  if (!mongoUri) {
+    if (isProduction) {
+      throw new Error('MongoDB must be configured with MONGO_URI or MONGODB_URI in production. Refusing to start on temporary memory storage.');
+    }
+    console.warn('[DB] ⚠ No MONGO_URI set. Using TEMPORARY in-memory database — all data is lost when the server restarts.');
+    return;
   }
 
-  if (mongoUri) {
+  mongoose.connection.on('disconnected', () => console.warn('[DB] MongoDB disconnected. Mongoose will reconnect automatically.'));
+  mongoose.connection.on('reconnected', () => console.log('[DB] MongoDB reconnected.'));
+
+  let lastError: any;
+  for (let attempt = 1; attempt <= MONGO_CONNECT_ATTEMPTS; attempt++) {
     try {
-      console.log('[DB] Attempting MongoDB connection...');
-      await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2500 });
+      console.log(`[DB] Connecting to MongoDB (attempt ${attempt}/${MONGO_CONNECT_ATTEMPTS})...`);
+      await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 15000 });
       isConnectedToMongo = true;
-      console.log('[DB] Successfully connected to MongoDB.');
+      await Promise.all([
+        UserModel.createIndexes(),
+        ItemModel.createIndexes(),
+        WarehouseBalanceModel.createIndexes(),
+        TechnicianBalanceModel.createIndexes(),
+      ]).catch((err) => console.warn(`[DB] Index sync warning: ${err.message}`));
+      console.log('[DB] Connected to MongoDB. All data is stored permanently.');
       return;
     } catch (err: any) {
-      if (isProduction) {
-        throw new Error('MongoDB connection failed; production startup requires a reachable database.');
+      lastError = err;
+      console.error(`[DB] MongoDB connection attempt ${attempt} failed: ${err.message}`);
+      if (attempt < MONGO_CONNECT_ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
       }
-      console.warn(`[DB] Could not connect to external MongoDB: ${err.message}. Using built-in ACID transactional in-memory database engine.`);
-      isConnectedToMongo = false;
     }
-  } else {
-    console.log('[DB] No MONGO_URI specified. Operating with built-in transactional in-memory database engine.');
   }
+
+  throw new Error(
+    `MongoDB connection failed after ${MONGO_CONNECT_ATTEMPTS} attempts (${lastError?.message}). ` +
+      'Check MONGODB_URI and that MongoDB Atlas → Network Access allows this server (0.0.0.0/0 for Render). ' +
+      'Refusing to start on temporary memory storage so no data is lost.',
+  );
 }
 
 export function isMongoConnected() {

@@ -26,16 +26,16 @@ interface GlobalSearchModalProps {
 }
 
 const QUICK_CODES = [
-  'GBRC200',
-  'GBRD200',
-  'GPRB500',
-  'GPRA500',
-  'GCRX200',
-  'GCUV400',
-  'GEAS100',
-  'RGKK100',
-  'SXGS100',
-  'WRDR200',
+  'GBRD204',
+  'GBRE204',
+  'GPRB501',
+  'GPRA501',
+  'GCRX204',
+  'GCUV304',
+  'GEAS102',
+  'RGKK104',
+  'SXGS101',
+  'WRDR202',
 ];
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -189,7 +189,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search SKU (e.g. GBRC200) or Purifier Model (e.g. Marvella, Revito)..."
+            placeholder="Search SKU (e.g. GBRD204) or Purifier Model (e.g. Marvella, Revito)..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

@@ -1086,7 +1086,7 @@ export const PurchasePage: React.FC<PurchasePageProps> = ({ defaultTab = 'form' 
                     type="text"
                     value={multiCodeInput}
                     onChange={(e) => setMultiCodeInput(e.target.value)}
-                    placeholder="e.g. GBRD200, PUR-RO, GKK1, GKK2, SED-01, MEM-50, SOL-12V"
+                    placeholder="e.g. GBRD204, PUR-RO, GKK1, GKK2, SED-01, MEM-50, SOL-12V"
                     className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 font-mono"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -1119,7 +1119,7 @@ export const PurchasePage: React.FC<PurchasePageProps> = ({ defaultTab = 'form' 
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Type SKU / Kit code (e.g. GBRD200, PUR-RO, GKK1, Solenoid, Filter) to search and select multiple items..."
+                  placeholder="Type SKU / Kit code (e.g. GBRD204, PUR-RO, GKK1, Solenoid, Filter) to search and select multiple items..."
                   value={searchQuery}
                   onFocus={() => setIsSearchOpen(true)}
                   onChange={(e) => {

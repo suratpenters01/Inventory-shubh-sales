@@ -59,7 +59,7 @@ export const ReconciliationPage: React.FC = () => {
   };
 
   const handleResetToZeroStock = async () => {
-    if (!window.confirm('Do you want to reset all inventory stocks to zero (0)? All catalog item stocks will become 0 so you can record fresh inventory.')) {
+    if (!window.confirm('Reset ALL stock to zero (0)? This deletes all stock movements and balances so you can record fresh inventory. The catalog and user accounts are kept. This cannot be undone.')) {
       return;
     }
     try {
@@ -70,23 +70,6 @@ export const ReconciliationPage: React.FC = () => {
       setVerificationFeedback('✓ All stock balances reset to zero (0). You can now begin fresh purchase and issue entries.');
     } catch (err: any) {
       setVerificationFeedback('Failed to reset stock to zero.');
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
-  const handleResetToPureit = async () => {
-    if (!window.confirm('Reset database to authentic Pureit live catalog and ledger transactions? All dummy records will be permanently purged.')) {
-      return;
-    }
-    try {
-      setIsVerifying(true);
-      setVerificationFeedback(null);
-      const res = await reportApi.resetLiveCatalog();
-      setData(res);
-      setVerificationFeedback('✓ Database re-initialized with official Live Pureit Catalog. Invariant 100% verified across all 20 SKUs.');
-    } catch (err: any) {
-      setVerificationFeedback('Failed to reset to live Pureit catalog.');
     } finally {
       setIsVerifying(false);
     }

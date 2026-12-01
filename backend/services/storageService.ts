@@ -134,11 +134,10 @@ export const storageService = {
     return null;
   },
 
-  async clearAllData(): Promise<void> {
+  /** Wipes stock ledger, balances and return requests. Items and users are kept. */
+  async clearStockData(): Promise<void> {
     if (isMongoConnected()) {
       await Promise.all([
-        UserModel.deleteMany({}),
-        ItemModel.deleteMany({}),
         StockTransactionModel.deleteMany({}),
         WarehouseBalanceModel.deleteMany({}),
         TechnicianBalanceModel.deleteMany({}),
@@ -146,7 +145,10 @@ export const storageService = {
       ]);
       return;
     }
-    inMemoryDb.clearAll();
+    inMemoryDb.transactions = [];
+    inMemoryDb.warehouseBalances.clear();
+    inMemoryDb.technicianBalances.clear();
+    inMemoryDb.returnRequests.clear();
   },
 
   async createItem(itemData: Omit<IItem, '_id'> & { _id?: string }): Promise<IItem> {

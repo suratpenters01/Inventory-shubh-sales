@@ -15,6 +15,15 @@ export const AppLayout: React.FC = () => {
     pendingReturnsCount: 0,
   });
 
+  // Warn loudly whenever the server is NOT saving to MongoDB.
+  const [isTemporaryDb, setIsTemporaryDb] = useState(false);
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => r.json())
+      .then((h) => setIsTemporaryDb(h?.persistent === false))
+      .catch(() => {});
+  }, []);
+
   // Auto-close mobile menu on route change
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -60,6 +69,11 @@ export const AppLayout: React.FC = () => {
         isMobileMenuOpen={isMobileMenuOpen}
         onToggleMobileMenu={() => setIsMobileMenuOpen((prev) => !prev)}
       />
+      {isTemporaryDb && (
+        <div role="alert" className="bg-red-600 text-white text-xs sm:text-sm font-semibold px-4 py-2 text-center">
+          ⚠ Temporary database — data will be lost on restart. Set MONGODB_URI to save permanently.
+        </div>
+      )}
       <NotificationToasts />
       <div className="flex flex-1 relative">
         <Sidebar
